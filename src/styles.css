@@ -190,7 +190,8 @@ button { font: inherit; }
 .character-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .character-card { min-height: 148px; position: relative; display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; gap: 12px; padding: 13px; border: 1px solid rgba(233, 237, 214, .13); background: rgba(1, 14, 12, .42); }
 .character-card.selected { border-color: rgba(214, 173, 97, .56); background: rgba(214, 173, 97, .07); }
-.character-silhouette { height: 104px; position: relative; display: flex; align-items: end; justify-content: center; overflow: hidden; background: radial-gradient(ellipse at 50% 80%, rgba(255,255,255,.10), transparent 68%); }
+.character-preview { height: 104px; width: 70px; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 80%, rgba(255,255,255,.13), transparent 70%); }
+.character-preview canvas { display: block; width: 100%; height: 100%; }
 .silhouette-head { position: absolute; top: 13px; width: 31px; height: 35px; border-radius: 45% 45% 42% 42%; background: #a66b4b; border-top: 8px solid #211a17; z-index: 2; }
 .silhouette-body { position: absolute; bottom: -11px; width: 59px; height: 76px; border-radius: 22px 22px 8px 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--character-color), #061a16 25%), var(--character-color)); }
 .silhouette-scarf { position: absolute; top: 48px; left: 19px; width: 43px; height: 8px; transform: rotate(-9deg); background: var(--character-accent); z-index: 3; box-shadow: 15px 9px 0 -2px var(--character-accent); }
@@ -241,7 +242,7 @@ button { font: inherit; }
   .menu-intro { font-size: 9px; margin-bottom: 14px; }
   .character-grid { gap: 7px; }
   .character-card { min-height: 149px; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; padding: 9px; }
-  .character-silhouette { height: 86px; }
+  .character-preview { height: 86px; width: 48px; }
   .silhouette-body { width: 46px; height: 64px; }
   .silhouette-head { width: 25px; height: 29px; }
   .silhouette-scarf { left: 9px; top: 42px; }

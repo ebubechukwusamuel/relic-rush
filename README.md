@@ -48,3 +48,10 @@ The production output is generated in `dist/`. The project is configured for Ver
 - The game uses procedural Three.js geometry and materials for its characters, obstacles and environments. No external 3D asset pack is required.
 - Sound effects are generated through the Web Audio API. No external audio files are loaded.
 - The current release is a client-side game prototype. Online accounts, cloud saves, global leaderboards, multiplayer, ads and payments are not included.
+
+
+## Third-party game assets
+
+- Quaternius Toon Shooter Game Kit: runner character models and animation clips, CC0 1.0.
+- Kenney nature and building models: world scenery props, CC0 1.0.
+- The CC0 models are loaded from the public Shooter Asset Library mirror: https://github.com/Touhid-HZ/shooter-asset-library

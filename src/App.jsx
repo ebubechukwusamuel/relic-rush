@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { createStyledCharacter } from './game/character-assets.js';
 import { createRunner } from './game/runner.js';
 import { CHARACTERS, DEFAULT_CHARACTER } from './game/characters.js';
 
@@ -40,8 +42,65 @@ function Icon({ name, size = 18 }) {
   return null;
 }
 
-function CharacterSilhouette({ character }) {
-  return <div className="character-silhouette" style={{ '--character-color': `#${character.outfit.toString(16).padStart(6, '0')}`, '--character-accent': `#${character.accent.toString(16).padStart(6, '0')}` }}><span className="silhouette-head" /><span className="silhouette-body" /><span className="silhouette-scarf" /></div>;
+function CharacterPreview({ character }) {
+  const mountRef = useRef(null);
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return undefined;
+    let active = true;
+    let frame = 0;
+    let model = null;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 30);
+    camera.position.set(0.1, 1.55, 5.9);
+    camera.lookAt(0, 1.12, 0);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    mount.appendChild(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0xfff1d8, 0x263d35, 2.1));
+    const key = new THREE.DirectionalLight(0xffe2b2, 2.2);
+    key.position.set(-3, 6, 5);
+    scene.add(key);
+    scene.add(new THREE.DirectionalLight(0x79c9b0, 0.75));
+    const resize = () => {
+      const width = Math.max(1, mount.clientWidth);
+      const height = Math.max(1, mount.clientHeight);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(mount);
+    resize();
+    createStyledCharacter(character.id, 2.2).then((loaded) => {
+      if (!active) { loaded.dispose(); return; }
+      model = loaded;
+      model.holder.rotation.y = Math.PI;
+      scene.add(model.holder);
+      model.play('idle', { fade: 0.01 });
+    }).catch((error) => console.error(`Could not load ${character.name} preview`, error));
+    let previous = 0;
+    const draw = (time) => {
+      frame = requestAnimationFrame(draw);
+      const dt = previous ? Math.min((time - previous) / 1000, 0.04) : 0;
+      previous = time;
+      if (model) model.update(dt);
+      renderer.render(scene, camera);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      model?.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
+    };
+  }, [character.id, character.name]);
+  return <div className="character-preview" ref={mountRef} role="img" aria-label={`${character.name} 3D character preview`} />;
 }
 
 export default function App() {
@@ -224,7 +283,7 @@ export default function App() {
             const isUnlocked = unlocked.includes(character.id);
             const isSelected = selectedCharacter === character.id;
             return <article className={`character-card ${isSelected ? 'selected' : ''}`} key={character.id}>
-              <CharacterSilhouette character={character} />
+              <CharacterPreview character={character} />
               <div className="character-copy"><span className="character-title">{character.title}</span><h3>{character.name}</h3><p>{character.description}</p></div>
               {isSelected ? <span className="character-state">SELECTED</span> : <button className="small-action" data-testid={`select-${character.id}`} onClick={() => selectCharacter(character)}>{isUnlocked ? 'SELECT HERO' : `UNLOCK · ${character.cost}`}</button>}
             </article>;

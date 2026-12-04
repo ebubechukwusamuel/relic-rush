@@ -1,10 +1,27 @@
 import * as THREE from 'three';
-import { getCharacter } from './characters.js';
+import { createStyledCharacter } from './character-assets.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const LANES = [-2.35, 0, 2.35];
 const PLAYER_Z = 4.2;
 const SEGMENT_LENGTH = 18;
 const SEGMENT_COUNT = 12;
+const WORLD_ASSET_ROOT = 'https://touhid-hz.github.io/shooter-asset-library/';
+const worldLoader = new GLTFLoader();
+const worldAssetCache = new Map();
+
+function addWorldModel(parent, path, position, scale, rotationY = 0) {
+  if (!worldAssetCache.has(path)) worldAssetCache.set(path, worldLoader.loadAsync(WORLD_ASSET_ROOT + path));
+  worldAssetCache.get(path).then((gltf) => {
+    const model = SkeletonUtils.clone(gltf.scene);
+    model.position.set(...position);
+    model.scale.setScalar(scale);
+    model.rotation.y = rotationY;
+    model.traverse((node) => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; } });
+    parent.add(model);
+  }).catch((error) => console.warn('World prop could not load:', path, error));
+}
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -43,127 +60,6 @@ function addBox(parent, geometry, material, position, rotation) {
   mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
-}
-
-function createRunnerCharacter(characterId = 'aya') {
-  const root = new THREE.Group();
-  const palette = getCharacter(characterId);
-  const skin = new THREE.MeshStandardMaterial({ color: palette.skin, roughness: 0.78 });
-  const jacket = new THREE.MeshStandardMaterial({ color: palette.outfit, roughness: 0.72 });
-  const jacketDark = new THREE.MeshStandardMaterial({ color: palette.outfitDark, roughness: 0.8 });
-  const trousers = new THREE.MeshStandardMaterial({ color: palette.trousers, roughness: 0.85 });
-  const boots = new THREE.MeshStandardMaterial({ color: palette.boots, roughness: 0.9 });
-  const leather = new THREE.MeshStandardMaterial({ color: palette.leather, roughness: 0.9 });
-  const hair = new THREE.MeshStandardMaterial({ color: palette.hair, roughness: 0.92 });
-  const scarf = new THREE.MeshStandardMaterial({ color: palette.scarf, roughness: 0.72 });
-  const gold = new THREE.MeshStandardMaterial({ color: palette.gold, metalness: 0.55, roughness: 0.36 });
-
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.54, 4, 8), jacket);
-  torso.position.y = 1.28;
-  torso.castShadow = true;
-  root.add(torso);
-
-  const chestPanel = addBox(root, new THREE.BoxGeometry(0.42, 0.36, 0.08), jacketDark, [0, 1.33, -0.235]);
-  chestPanel.castShadow = true;
-  const belt = addBox(root, new THREE.BoxGeometry(0.68, 0.12, 0.42), leather, [0, 0.93, 0]);
-  const buckle = addBox(root, new THREE.BoxGeometry(0.13, 0.13, 0.06), gold, [0, 0.94, 0.225]);
-  const pack = addBox(root, new THREE.BoxGeometry(0.53, 0.62, 0.26), leather, [0, 1.37, -0.42]);
-  pack.rotation.x = -0.06;
-  const packTop = addBox(root, new THREE.BoxGeometry(0.35, 0.13, 0.3), boots, [0, 1.7, -0.42]);
-
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.22, 8), skin);
-  neck.position.y = 1.79;
-  root.add(neck);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), skin);
-  head.scale.set(0.9, 1.12, 0.92);
-  head.position.y = 2.08;
-  head.castShadow = true;
-  root.add(head);
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.325, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hair);
-  hairCap.position.set(0, 2.15, -0.025);
-  root.add(hairCap);
-  const hairBack = addBox(root, new THREE.BoxGeometry(0.42, 0.32, 0.18), hair, [0, 1.99, -0.23]);
-  if (palette.headwear === 'headband') {
-    const band = addBox(root, new THREE.BoxGeometry(0.62, 0.12, 0.56), scarf, [0, 2.28, 0]);
-    band.rotation.x = -0.08;
-    const knot = addBox(root, new THREE.BoxGeometry(0.18, 0.28, 0.12), scarf, [0.35, 2.18, -0.08]);
-    knot.rotation.z = -0.42;
-  } else if (palette.headwear === 'crown') {
-    const circlet = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.055, 7, 18), gold);
-    circlet.position.set(0, 2.34, 0);
-    circlet.rotation.x = Math.PI / 2;
-    root.add(circlet);
-    for (const x of [-0.17, 0, 0.17]) {
-      const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 0), scarf);
-      jewel.position.set(x, 2.53 + (x === 0 ? 0.08 : 0), 0.02);
-      root.add(jewel);
-    }
-  } else if (palette.headwear === 'crest') {
-    const crest = addBox(root, new THREE.BoxGeometry(0.12, 0.42, 0.16), scarf, [0, 2.45, -0.02]);
-    crest.rotation.z = 0.08;
-    const guard = addBox(root, new THREE.BoxGeometry(0.74, 0.16, 0.18), gold, [0, 2.27, 0.04]);
-    guard.rotation.x = -0.08;
-  }
-  const faceStripe = addBox(root, new THREE.BoxGeometry(0.34, 0.1, 0.04), scarf, [0, 1.91, 0.255]);
-  faceStripe.rotation.x = -0.12;
-
-  for (const side of [-1, 1]) {
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), palette.headwear === 'crest' ? gold : jacketDark);
-    shoulder.scale.set(1.15, 0.62, 1);
-    shoulder.position.set(side * 0.43, 1.63, 0);
-    root.add(shoulder);
-  }
-  const chestEmblem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), gold);
-  chestEmblem.position.set(0, 1.38, 0.27);
-  root.add(chestEmblem);
-
-  const scarfBand = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.075, 7, 18), scarf);
-  scarfBand.rotation.x = Math.PI / 2;
-  scarfBand.position.set(0, 1.77, 0);
-  root.add(scarfBand);
-  const scarfTail = addBox(root, new THREE.BoxGeometry(0.12, 0.42, 0.05), scarf, [0.22, 1.57, -0.3]);
-  scarfTail.rotation.z = -0.4;
-
-  const makeLimb = (radiusTop, radiusBottom, length, material) => {
-    const group = new THREE.Group();
-    const limb = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, length, 8), material);
-    limb.position.y = -length / 2;
-    limb.castShadow = true;
-    group.add(limb);
-    return group;
-  };
-
-  const leftLeg = makeLimb(0.15, 0.12, 0.62, trousers);
-  leftLeg.position.set(-0.2, 0.8, 0);
-  const rightLeg = makeLimb(0.15, 0.12, 0.62, trousers);
-  rightLeg.position.set(0.2, 0.8, 0);
-  root.add(leftLeg, rightLeg);
-
-  const leftBoot = addBox(root, new THREE.BoxGeometry(0.23, 0.17, 0.4), boots, [-0.2, 0.13, 0.08]);
-  const rightBoot = addBox(root, new THREE.BoxGeometry(0.23, 0.17, 0.4), boots, [0.2, 0.13, 0.08]);
-  const leftArm = makeLimb(0.13, 0.11, 0.58, jacket);
-  leftArm.position.set(-0.48, 1.55, 0);
-  leftArm.rotation.z = -0.18;
-  const rightArm = makeLimb(0.13, 0.11, 0.58, jacket);
-  rightArm.position.set(0.48, 1.55, 0);
-  rightArm.rotation.z = 0.18;
-  root.add(leftArm, rightArm);
-  const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), skin);
-  leftHand.position.set(-0.5, 0.95, 0);
-  const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), skin);
-  rightHand.position.set(0.5, 0.95, 0);
-  root.add(leftHand, rightHand);
-
-  const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.63, 24),
-    new THREE.MeshBasicMaterial({ color: 0x06100e, transparent: true, opacity: 0.38, depthWrite: false }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.035;
-  root.add(shadow);
-
-  root.userData = { leftLeg, rightLeg, leftArm, rightArm, leftHand, rightHand, torso, shadow };
-  return root;
 }
 
 function createTempleSegment(stoneMaterial, darkStone, mossMaterial, woodMaterial, index) {
@@ -250,6 +146,17 @@ function createTempleSegment(stoneMaterial, darkStone, mossMaterial, woodMateria
         group.add(boulder);
       }
     }
+  }
+  // Detailed CC0 world props replace the empty geometric silhouettes around the running path.
+  const trees = ['assets/nature/k-nature-tree-palmdetailedtall.glb', 'assets/nature/k-nature-tree-oak.glb', 'assets/nature/k-nature-tree-detailed.glb'];
+  const rocks = ['assets/nature/k-nature-rock-largea.glb', 'assets/nature/k-nature-rock-largec.glb', 'assets/nature/k-nature-rock-talla.glb'];
+  for (const side of [-1, 1]) {
+    if (index % 3 !== 1 || side === 1) {
+      const treePath = trees[(index + (side > 0 ? 1 : 0)) % trees.length];
+      addWorldModel(group, treePath, [side * rand(9.5, 13.5), 0, rand(-6.5, 6.5)], rand(3.1, 4.2), side * rand(0.1, 0.45));
+      addWorldModel(group, rocks[(index + (side > 0 ? 2 : 0)) % rocks.length], [side * rand(6.2, 8.4), 0, rand(-7, 7)], rand(1.4, 2.4), rand(0, Math.PI));
+    }
+    if (index % 2 === 0) addWorldModel(group, 'assets/buildings/k-building-column-wide.glb', [side * 5.2, 0, rand(-7, 7)], rand(1.4, 1.9), side * 0.04);
   }
   return group;
 }
@@ -430,9 +337,23 @@ export function createRunner(container, handlers = {}, options = {}) {
   addBox(entryArch, new THREE.BoxGeometry(10.5, 0.25, 1.5), moss, [0, 6.48, -20]);
   scene.add(entryArch);
 
-  const player = createRunnerCharacter(options.characterId || 'aya');
+  let player = new THREE.Group();
+  let playerCharacter = null;
+  let playerBaseScale = 1;
   player.position.set(0, 0, PLAYER_Z);
   scene.add(player);
+  createStyledCharacter(options.characterId || 'aya').then((character) => {
+    const position = player.position.clone();
+    scene.remove(player);
+    playerCharacter = character;
+    player = character.holder;
+    player.position.copy(position);
+    playerBaseScale = player.scale.y;
+    scene.add(player);
+    if (phase === 'running') character.play('run', { fade: 0.12 });
+  }).catch((error) => {
+    console.error('Could not load the animated hero model.', error);
+  });
 
   const objects = [];
   let phase = 'ready';
@@ -575,11 +496,13 @@ export function createRunner(container, handlers = {}, options = {}) {
   function jump() {
     if (phase !== 'running' || jumpHeight > 0.05 || slideTimer > 0) return;
     jumpVelocity = 9.4;
+    playerCharacter?.play('jump', { once: true, fade: 0.08 });
     tone(420, 0.1, 'triangle', 0.025);
   }
   function slide() {
     if (phase !== 'running' || slideTimer > 0 || jumpHeight > 0.2) return;
     slideTimer = 0.82;
+    playerCharacter?.play('slide', { once: true, fade: 0.08 });
     tone(185, 0.12, 'sawtooth', 0.018);
   }
 
@@ -618,7 +541,8 @@ export function createRunner(container, handlers = {}, options = {}) {
     statsTimer = 0;
     lastTime = 0;
     player.position.set(0, 0, PLAYER_Z);
-    player.scale.set(1, 1, 1);
+    player.scale.setScalar(playerBaseScale);
+    if (playerCharacter) { playerCharacter.mixer.timeScale = 1; playerCharacter.play('run', { fade: 0.18 }); }
     emitStats(true);
     handlers.onPhase?.('running');
   }
@@ -626,12 +550,14 @@ export function createRunner(container, handlers = {}, options = {}) {
   function pause() {
     if (phase !== 'running') return;
     phase = 'paused';
+    if (playerCharacter) playerCharacter.mixer.timeScale = 0;
     handlers.onPhase?.('paused');
   }
 
   function resume() {
     if (phase !== 'paused') return;
     phase = 'running';
+    if (playerCharacter) { playerCharacter.mixer.timeScale = 1; playerCharacter.play('run', { fade: 0.12 }); }
     lastTime = 0;
     handlers.onPhase?.('running');
   }
@@ -686,27 +612,21 @@ export function createRunner(container, handlers = {}, options = {}) {
         if (jumpHeight <= 0) {
           jumpHeight = 0;
           jumpVelocity = 0;
+          playerCharacter?.play('run', { fade: 0.1 });
         }
       }
-      if (slideTimer > 0) slideTimer = Math.max(0, slideTimer - dt);
+      if (slideTimer > 0) {
+        slideTimer = Math.max(0, slideTimer - dt);
+        if (slideTimer === 0) playerCharacter?.play('run', { fade: 0.1 });
+      }
       magnetTimer = Math.max(0, magnetTimer - dt);
       doubleTimer = Math.max(0, doubleTimer - dt);
       player.position.y = jumpHeight;
       const isSliding = slideTimer > 0;
-      player.scale.y = isSliding ? 0.58 : 1;
+      player.scale.y = playerBaseScale * (isSliding ? 0.68 : 1);
       player.position.y += isSliding ? -0.02 : 0;
       player.rotation.z = (laneTarget - lane) * 0.08;
-      const runWave = Math.sin(elapsed * 13.5);
-      const parts = player.userData;
-      parts.leftLeg.rotation.x = runWave * 0.72;
-      parts.rightLeg.rotation.x = -runWave * 0.72;
-      parts.leftArm.rotation.x = -runWave * 0.62;
-      parts.rightArm.rotation.x = runWave * 0.62;
-      parts.leftHand.position.y = 0.95 + runWave * 0.06;
-      parts.rightHand.position.y = 0.95 - runWave * 0.06;
-      parts.torso.rotation.z = Math.sin(elapsed * 6.75) * 0.025;
-      parts.shadow.scale.setScalar(1 - jumpHeight * 0.11);
-      parts.shadow.material.opacity = Math.max(0.15, 0.38 - jumpHeight * 0.08);
+      if (playerCharacter) playerCharacter.update(dt);
 
       for (let i = objects.length - 1; i >= 0; i -= 1) {
         const entity = objects[i];
@@ -786,14 +706,10 @@ export function createRunner(container, handlers = {}, options = {}) {
 
       emitStats();
     } else {
-      // Gentle idle movement keeps the title screen alive before the first run.
+      // The rigged hero plays its own idle animation on the title screen.
       player.position.y = Math.sin(visualClock * 1.5) * 0.025;
       player.rotation.y = Math.sin(visualClock * 0.6) * 0.035;
-      if (phase === 'ready') {
-        const sway = Math.sin(visualClock * 2.2);
-        player.userData.leftArm.rotation.x = sway * 0.08;
-        player.userData.rightArm.rotation.x = -sway * 0.08;
-      }
+      if (playerCharacter) playerCharacter.update(dt);
     }
 
     renderer.render(scene, camera);
@@ -816,6 +732,7 @@ export function createRunner(container, handlers = {}, options = {}) {
       resizeObserver.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       clearObjects();
+      playerCharacter?.dispose();
       renderer.dispose();
       stoneTexture.dispose();
       if (audioContext) audioContext.close().catch(() => {});
