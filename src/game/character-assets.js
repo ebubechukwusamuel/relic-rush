@@ -6,16 +6,27 @@ import { getCharacter } from './characters.js';
 // Quaternius Toon Shooter Game Kit. Models and animations are released under CC0 1.0.
 const ASSET_ROOT = 'https://touhid-hz.github.io/shooter-asset-library/';
 const MODEL_PATHS = {
-  male: 'assets/characters/q-toonshooter-runner-casual-male.glb',
-  female: 'assets/characters/q-toonshooter-runner-casual-female.glb',
+  aya: 'assets/characters/q-toonshooter-runner-casual-female.glb',
+  tariq: 'assets/characters/q-toonshooter-u-casual-male.glb',
+  amara: 'assets/characters/q-toonshooter-u-elf.glb',
+  kato: 'assets/characters/q-toonshooter-u-worker-male.glb',
+  nia: 'assets/characters/q-toonshooter-runner-casual-female.glb',
+  duma: 'assets/characters/q-toonshooter-u-cowboy-male.glb',
+  zuri: 'assets/characters/q-toonshooter-character-hazmat.glb',
+  idris: 'assets/characters/q-toonshooter-character-soldier.glb',
 };
 const loader = new GLTFLoader();
 const modelCache = new Map();
-const modelFor = (id) => ['aya', 'amara', 'nia', 'zuri'].includes(id) ? 'female' : 'male';
+const modelFor = (id) => MODEL_PATHS[id] || MODEL_PATHS.aya;
 
-function loadModel(kind) {
-  if (!modelCache.has(kind)) modelCache.set(kind, loader.loadAsync(ASSET_ROOT + MODEL_PATHS[kind]));
-  return modelCache.get(kind);
+function loadModel(path) {
+  if (!modelCache.has(path)) modelCache.set(path, loader.loadAsync(ASSET_ROOT + path));
+  return modelCache.get(path);
+}
+
+export function getCharacterAssetPreview(id = 'aya') {
+  const file = modelFor(id).split('/').pop().replace(/\\.glb$/, '.png');
+  return ASSET_ROOT + 'previews/characters/' + file;
 }
 
 function tintCharacter(root, palette) {

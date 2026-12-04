@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { createStyledCharacter } from './game/character-assets.js';
+import { createStyledCharacter, getCharacterAssetPreview } from './game/character-assets.js';
 import { createRunner } from './game/runner.js';
 import { CHARACTERS, DEFAULT_CHARACTER } from './game/characters.js';
 
@@ -284,7 +284,7 @@ export default function App() {
             const isUnlocked = unlocked.includes(character.id);
             const isSelected = selectedCharacter === character.id;
             return <article className={`character-card ${isSelected ? 'selected' : ''}`} key={character.id}>
-              <img className="character-portrait" src={`https://touhid-hz.github.io/shooter-asset-library/previews/characters/q-toonshooter-runner-casual-${['aya', 'amara', 'nia', 'zuri'].includes(character.id) ? 'female' : 'male'}.png`} alt={`${character.name} 3D character model`} loading="lazy" />
+              <img className="character-portrait" src={getCharacterAssetPreview(character.id)} alt={`${character.name} 3D character model`} loading="lazy" />
               <div className="character-copy"><span className="character-title">{character.title}</span><h3>{character.name}</h3><p>{character.description}</p></div>
               {isSelected ? <span className="character-state">SELECTED</span> : <button className="small-action" data-testid={`select-${character.id}`} onClick={() => selectCharacter(character)}>{isUnlocked ? 'SELECT HERO' : `UNLOCK · ${character.cost}`}</button>}
             </article>;

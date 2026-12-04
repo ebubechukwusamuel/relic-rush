@@ -148,13 +148,14 @@ function createTempleSegment(stoneMaterial, darkStone, mossMaterial, woodMateria
     }
   }
   // Detailed CC0 world props replace the empty geometric silhouettes around the running path.
-  const trees = ['assets/nature/k-nature-tree-palmdetailedtall.glb', 'assets/nature/k-nature-tree-oak.glb', 'assets/nature/k-nature-tree-detailed.glb'];
-  const rocks = ['assets/nature/k-nature-rock-largea.glb', 'assets/nature/k-nature-rock-largec.glb', 'assets/nature/k-nature-rock-talla.glb'];
+  const trees = ['assets/nature/q-nature150-palmtree-1.glb', 'assets/nature/q-nature150-commontree-2.glb', 'assets/nature/q-nature150-birchtree-3.glb'];
+  const rocks = ['assets/nature/q-nature150-rock-1.glb', 'assets/nature/q-nature150-rock-2.glb', 'assets/nature/q-nature150-bush-1.glb'];
   for (const side of [-1, 1]) {
     if (index % 3 !== 1 || side === 1) {
       const treePath = trees[(index + (side > 0 ? 1 : 0)) % trees.length];
       addWorldModel(group, treePath, [side * rand(9.5, 13.5), 0, rand(-6.5, 6.5)], rand(3.1, 4.2), side * rand(0.1, 0.45));
       addWorldModel(group, rocks[(index + (side > 0 ? 2 : 0)) % rocks.length], [side * rand(6.2, 8.4), 0, rand(-7, 7)], rand(1.4, 2.4), rand(0, Math.PI));
+      addWorldModel(group, 'assets/nature/q-nature150-plant-2.glb', [side * rand(5.8, 7.4), 0, rand(-7, 7)], rand(0.9, 1.35), rand(0, Math.PI));
     }
     if (index % 2 === 0) addWorldModel(group, 'assets/buildings/k-building-column-wide.glb', [side * 5.2, 0, rand(-7, 7)], rand(1.4, 1.9), side * 0.04);
   }
