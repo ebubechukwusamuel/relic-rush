@@ -10,7 +10,7 @@ const MODEL_PATHS = {
   tariq: 'assets/characters/q-toonshooter-u-casual-male.glb',
   amara: 'assets/characters/q-toonshooter-u-elf.glb',
   kato: 'assets/characters/q-toonshooter-u-worker-male.glb',
-  nia: 'assets/characters/q-toonshooter-runner-casual-female.glb',
+  nia: 'assets/characters/q-toonshooter-character-enemy.glb',
   duma: 'assets/characters/q-toonshooter-u-cowboy-male.glb',
   zuri: 'assets/characters/q-toonshooter-character-hazmat.glb',
   idris: 'assets/characters/q-toonshooter-character-soldier.glb',
