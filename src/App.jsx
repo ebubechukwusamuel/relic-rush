@@ -42,7 +42,7 @@ function Icon({ name, size = 18 }) {
   return null;
 }
 
-function CharacterPreview({ character }) {
+function CharacterPreview({ character, large = false }) {
   const mountRef = useRef(null);
   useEffect(() => {
     const mount = mountRef.current;
@@ -78,7 +78,7 @@ function CharacterPreview({ character }) {
     createStyledCharacter(character.id, 2.2).then((loaded) => {
       if (!active) { loaded.dispose(); return; }
       model = loaded;
-      model.holder.rotation.y = Math.PI;
+      model.holder.rotation.y = 0;
       scene.add(model.holder);
       model.play('idle', { fade: 0.01 });
     }).catch((error) => console.error(`Could not load ${character.name} preview`, error));
@@ -100,7 +100,7 @@ function CharacterPreview({ character }) {
       if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
     };
   }, [character.id, character.name]);
-  return <div className="character-preview" ref={mountRef} role="img" aria-label={`${character.name} 3D character preview`} />;
+  return <div className={`character-preview${large ? ' large' : ''}`} ref={mountRef} role="img" aria-label={`${character.name} 3D character preview`} />;
 }
 
 export default function App() {
@@ -278,12 +278,13 @@ export default function App() {
         <div className="menu-eyebrow">CHOOSE YOUR RUNNER</div>
         <h1 className="menu-title">THE <em>HEROES</em></h1>
         <p className="menu-intro">Every runner brings their own look to the lost trails. Unlock new heroes with relics collected on your runs.</p>
+        <div className="character-showcase"><CharacterPreview large character={CHARACTERS.find((item) => item.id === selectedCharacter) || CHARACTERS[0]} /><span>YOUR SELECTED RUNNER</span></div>
         <div className="character-grid">
           {CHARACTERS.map((character) => {
             const isUnlocked = unlocked.includes(character.id);
             const isSelected = selectedCharacter === character.id;
             return <article className={`character-card ${isSelected ? 'selected' : ''}`} key={character.id}>
-              <CharacterPreview character={character} />
+              <img className="character-portrait" src={`https://touhid-hz.github.io/shooter-asset-library/previews/characters/q-toonshooter-runner-casual-${['aya', 'amara', 'nia', 'zuri'].includes(character.id) ? 'female' : 'male'}.png`} alt={`${character.name} 3D character model`} loading="lazy" />
               <div className="character-copy"><span className="character-title">{character.title}</span><h3>{character.name}</h3><p>{character.description}</p></div>
               {isSelected ? <span className="character-state">SELECTED</span> : <button className="small-action" data-testid={`select-${character.id}`} onClick={() => selectCharacter(character)}>{isUnlocked ? 'SELECT HERO' : `UNLOCK · ${character.cost}`}</button>}
             </article>;

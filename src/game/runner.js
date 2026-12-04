@@ -348,6 +348,7 @@ export function createRunner(container, handlers = {}, options = {}) {
     playerCharacter = character;
     player = character.holder;
     player.position.copy(position);
+    player.rotation.y = Math.PI;
     playerBaseScale = player.scale.y;
     scene.add(player);
     if (phase === 'running') character.play('run', { fade: 0.12 });
@@ -708,7 +709,7 @@ export function createRunner(container, handlers = {}, options = {}) {
     } else {
       // The rigged hero plays its own idle animation on the title screen.
       player.position.y = Math.sin(visualClock * 1.5) * 0.025;
-      player.rotation.y = Math.sin(visualClock * 0.6) * 0.035;
+      player.rotation.y = Math.PI + Math.sin(visualClock * 0.6) * 0.035;
       if (playerCharacter) playerCharacter.update(dt);
     }
 
