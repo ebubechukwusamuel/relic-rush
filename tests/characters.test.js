@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHARACTERS, DEFAULT_CHARACTER, getCharacter } from '../src/game/characters.js';
 
-test('the character roster has four distinct heroes', () => {
-  assert.equal(CHARACTERS.length, 4);
-  assert.equal(new Set(CHARACTERS.map((character) => character.id)).size, 4);
-  assert.equal(new Set(CHARACTERS.map((character) => character.name)).size, 4);
+test('the character roster has eight distinct heroes', () => {
+  assert.equal(CHARACTERS.length, 8);
+  assert.equal(new Set(CHARACTERS.map((character) => character.id)).size, 8);
+  assert.equal(new Set(CHARACTERS.map((character) => character.name)).size, 8);
 });
 
 test('the default hero is free and included in the roster', () => {

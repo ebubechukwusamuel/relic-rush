@@ -4,7 +4,7 @@ Relic Rush is an original 3D endless-runner browser game built with React, Three
 
 ## Current game systems
 
-- Four original playable heroes: Aya, Tariq, Amara and Kato
+- Eight original playable heroes: Aya, Tariq, Amara, Kato, Nia, Duma, Zuri and Idris
 - Hero selection, relic-cost unlocks, and locally saved hero progress
 - Three-lane running, smooth lane changes, jumping and sliding
 - Five obstacle types: stone pillars, timber barriers, overhead beams, floor gaps and spike traps

@@ -177,15 +177,15 @@ export default function App() {
         <div className="topbar-right">
           {phase === 'ready' && <>
             <div className="wallet-pill"><Icon name="coin" size={15} /><b>{formatScore(wallet)}</b><span>RELICS</span></div>
-            <nav className="main-nav" aria-label="Game menu">
-              <button className={panel === 'home' ? 'active' : ''} onClick={() => { setPanel('home'); setNotice(''); }}>PLAY</button>
-              <button className={panel === 'characters' ? 'active' : ''} onClick={() => { setPanel('characters'); setNotice(''); }}>HEROES</button>
-              <button className={panel === 'missions' ? 'active' : ''} onClick={() => { setPanel('missions'); setNotice(''); }}>MISSIONS</button>
-              <button className={panel === 'guide' ? 'active' : ''} onClick={() => { setPanel('guide'); setNotice(''); }}>GUIDE</button>
+            <nav id="game-menu" className="main-nav" aria-label="Game menu">
+              <button id="nav-play" data-testid="nav-play" className={panel === 'home' ? 'active' : ''} onClick={() => { setPanel('home'); setNotice(''); }}>PLAY</button>
+              <button id="nav-heroes" data-testid="nav-heroes" className={panel === 'characters' ? 'active' : ''} onClick={() => { setPanel('characters'); setNotice(''); }}>HEROES</button>
+              <button id="nav-missions" data-testid="nav-missions" className={panel === 'missions' ? 'active' : ''} onClick={() => { setPanel('missions'); setNotice(''); }}>MISSIONS</button>
+              <button id="nav-guide" data-testid="nav-guide" className={panel === 'guide' ? 'active' : ''} onClick={() => { setPanel('guide'); setNotice(''); }}>GUIDE</button>
             </nav>
           </>}
-          {phase === 'running' && <button className="icon-button pause-button" onClick={pauseRun} aria-label="Pause game"><Icon name="pause" size={17} /></button>}
-          {phase === 'paused' && <button className="icon-button pause-button" onClick={resumeRun} aria-label="Resume game"><Icon name="play" size={17} /></button>}
+          {phase === 'running' && <button id="pause-run" data-testid="pause-run" className="icon-button pause-button" onClick={pauseRun} aria-label="Pause game"><Icon name="pause" size={17} /></button>}
+          {phase === 'paused' && <button id="resume-run" data-testid="resume-run" className="icon-button pause-button" onClick={resumeRun} aria-label="Resume game"><Icon name="play" size={17} /></button>}
           {phase !== 'ready' && <span className="season-tag"><span className="season-dot" /> {routeLabel}</span>}
         </div>
       </header>
@@ -211,7 +211,7 @@ export default function App() {
           <div className="meta-divider" />
           <div><span className="meta-label">RUNNER</span><strong>{CHARACTERS.find((item) => item.id === selectedCharacter)?.name || 'AYA'}</strong></div>
         </div>
-        <button className="primary-button" onClick={startRun}><span>START RUN</span><Icon name="arrow" size={18} /></button>
+        <button id="start-run" data-testid="start-run" className="primary-button" onClick={startRun}><span>START RUN</span><Icon name="arrow" size={18} /></button>
         <div className="start-hint">SWIPE OR USE THE ARROW KEYS TO MOVE</div>
       </section>}
 
@@ -226,7 +226,7 @@ export default function App() {
             return <article className={`character-card ${isSelected ? 'selected' : ''}`} key={character.id}>
               <CharacterSilhouette character={character} />
               <div className="character-copy"><span className="character-title">{character.title}</span><h3>{character.name}</h3><p>{character.description}</p></div>
-              {isSelected ? <span className="character-state">SELECTED</span> : <button className="small-action" onClick={() => selectCharacter(character)}>{isUnlocked ? 'SELECT HERO' : `UNLOCK · ${character.cost}`}</button>}
+              {isSelected ? <span className="character-state">SELECTED</span> : <button className="small-action" data-testid={`select-${character.id}`} onClick={() => selectCharacter(character)}>{isUnlocked ? 'SELECT HERO' : `UNLOCK · ${character.cost}`}</button>}
             </article>;
           })}
         </div>
@@ -269,8 +269,8 @@ export default function App() {
 
       {phase === 'paused' && <section className="modal-backdrop"><div className="result-panel compact-panel">
         <div className="result-kicker">TAKE A BREATH</div><h2>RUN <em>PAUSED</em></h2><p>The jungle can wait. Your run is right where you left it.</p>
-        <button className="primary-button" onClick={resumeRun}><span>KEEP RUNNING</span><Icon name="play" size={17} /></button>
-        <button className="text-button" onClick={startRun}>RESTART RUN</button>
+        <button id="keep-running" data-testid="keep-running" className="primary-button" onClick={resumeRun}><span>KEEP RUNNING</span><Icon name="play" size={17} /></button>
+        <button id="restart-run" data-testid="restart-run" className="text-button" onClick={startRun}>RESTART RUN</button>
       </div></section>}
 
       {phase === 'over' && <section className="modal-backdrop"><div className="result-panel">
@@ -283,13 +283,13 @@ export default function App() {
         </div>
         <div className="wallet-earned">WALLET BALANCE <strong>{formatScore(wallet)} RELICS</strong></div>
         {notice && <p className="result-notice">{notice}</p>}
-        <button className="primary-button" onClick={startRun}><span>RUN IT BACK</span><Icon name="arrow" size={18} /></button>
-        <button className="text-button" onClick={() => { setLastRun(null); setPhase('ready'); setPanel('home'); }}>BACK TO TITLE</button>
+        <button id="run-it-back" data-testid="run-it-back" className="primary-button" onClick={startRun}><span>RUN IT BACK</span><Icon name="arrow" size={18} /></button>
+        <button id="back-to-title" data-testid="back-to-title" className="text-button" onClick={() => { setLastRun(null); setPhase('ready'); setPanel('home'); }}>BACK TO TITLE</button>
       </div></section>}
 
       {phase === 'running' && <div className="mobile-controls" aria-label="Touch controls">
-        <div className="move-controls"><button onPointerDown={goLeft} aria-label="Move left">‹</button><button onPointerDown={goRight} aria-label="Move right">›</button></div>
-        <div className="action-controls"><button className="slide-control" onPointerDown={slide} aria-label="Slide"><span className="action-symbol">↓</span><small>SLIDE</small></button><button className="jump-control" onPointerDown={jump} aria-label="Jump"><span className="action-symbol">↑</span><small>JUMP</small></button></div>
+        <div className="move-controls"><button id="move-left" data-testid="move-left" onPointerDown={goLeft} aria-label="Move left">‹</button><button id="move-right" data-testid="move-right" onPointerDown={goRight} aria-label="Move right">›</button></div>
+        <div className="action-controls"><button id="slide-control" data-testid="slide-control" className="slide-control" onPointerDown={slide} aria-label="Slide"><span className="action-symbol">↓</span><small>SLIDE</small></button><button id="jump-control" data-testid="jump-control" className="jump-control" onPointerDown={jump} aria-label="Jump"><span className="action-symbol">↑</span><small>JUMP</small></button></div>
       </div>}
 
       <footer className="bottom-bar"><span>© 2026 RELIC RUSH</span><span className="bottom-center"><i /> KEEP MOVING. STAY ALIVE.</span><span className="bottom-right">BUILT FOR THE BOLD</span></footer>
